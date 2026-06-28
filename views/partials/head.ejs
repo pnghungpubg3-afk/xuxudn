@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b1020">
+    <meta name="description" content="DonateHz — nhận donate tự động qua SMS Banking và Phím tắt iPhone.">
+    <title><%= title %> · DonateHz</title>
+    <link rel="stylesheet" href="/assets/styles.css">
+  </head>
+  <body class="<%= typeof bodyClass !== 'undefined' ? bodyClass : '' %>">
+    <header class="site-header">
+      <div class="shell nav-wrap">
+        <a class="brand" href="/" aria-label="DonateHz - Trang chủ">
+          <span class="brand-mark">D</span>
+          <span>donate<span>hz</span></span>
+        </a>
+        <nav class="nav-actions" aria-label="Điều hướng chính">
+          <% if (currentUser) { %>
+            <a class="nav-link" href="/<%= currentUser.username %>" target="_blank">Xem trang</a>
+            <a class="nav-link" href="/dashboard">Dashboard</a>
+            <form action="/auth/logout" method="post">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button class="button button-ghost button-small" type="submit">Đăng xuất</button>
+            </form>
+          <% } else { %>
+            <a class="nav-link" href="/auth/login">Đăng nhập</a>
+            <a class="button button-primary button-small" href="/auth/register">Tạo trang</a>
+          <% } %>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <% if (flash) { %>
+        <div class="shell flash-wrap">
+          <div class="flash flash-<%= flash.type %>" role="status"><%= flash.message %></div>
+        </div>
+      <% } %>

@@ -1,0 +1,12 @@
+<%- include("partials/head") %>
+
+<section class="error-page">
+  <div class="error-card">
+    <span class="error-code"><%= status %></span>
+    <h1><%= title %></h1>
+    <p><%= message %></p>
+    <a class="button button-primary" href="/">Về trang chủ</a>
+  </div>
+</section>
+
+<%- include("partials/footer") %>

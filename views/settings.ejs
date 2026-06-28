@@ -1,0 +1,82 @@
+<%- include("partials/head") %>
+
+<div class="dashboard-shell shell">
+  <aside class="dashboard-sidebar">
+    <div class="sidebar-user">
+      <% if (user.avatar_url) { %><img src="<%= user.avatar_url %>" alt=""><% } else { %><span><%= user.display_name.charAt(0).toUpperCase() %></span><% } %>
+      <div><strong><%= user.display_name %></strong><small>@<%= user.username %></small></div>
+    </div>
+    <nav>
+      <a href="/dashboard"><span>◫</span> Tổng quan</a>
+      <a class="active" href="/dashboard/settings"><span>⚙</span> Cài đặt</a>
+      <a href="/<%= user.username %>" target="_blank"><span>↗</span> Trang công khai</a>
+    </nav>
+  </aside>
+
+  <section class="dashboard-main">
+    <div class="page-heading">
+      <div><span class="eyebrow">Cài đặt</span><h1>Trang donate của bạn</h1><p>Thay đổi sẽ xuất hiện ngay trên đường dẫn công khai.</p></div>
+    </div>
+
+    <form class="panel settings-form" action="/dashboard/settings/profile" method="post">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="panel-heading"><div><h2>Hồ sơ công khai</h2><p>Tạo cảm giác quen thuộc cho người ủng hộ.</p></div></div>
+      <div class="form-grid">
+        <label><span>Tên hiển thị</span><input name="display_name" value="<%= user.display_name %>" maxlength="80" required></label>
+        <label><span>Ảnh đại diện (URL)</span><input name="avatar_url" type="url" value="<%= user.avatar_url %>" placeholder="https://..."></label>
+        <label class="full"><span>Lời giới thiệu</span><textarea name="bio" maxlength="280" rows="3" placeholder="Kể một chút về bạn..."><%= user.bio %></textarea></label>
+        <label><span>Màu chủ đạo</span><div class="color-field"><input name="theme_color" type="color" value="<%= user.theme_color %>"><code><%= user.theme_color %></code></div></label>
+      </div>
+
+      <div class="form-divider"></div>
+      <div class="panel-heading compact"><div><h2>Tài khoản nhận tiền</h2><p>Dữ liệu này dùng để tạo VietQR. Tiền chuyển thẳng vào ngân hàng của bạn.</p></div></div>
+      <div class="form-grid">
+        <label><span>Mã ngân hàng VietQR</span><input name="bank_code" value="<%= user.bank_code %>" maxlength="20" placeholder="MB" required><small>Ví dụ: MB, VCB, TCB, ACB, BIDV.</small></label>
+        <label><span>Tên ngân hàng</span><input name="bank_name" value="<%= user.bank_name %>" maxlength="80" placeholder="MB Bank" required></label>
+        <label><span>Số tài khoản</span><input name="bank_account" value="<%= user.bank_account %>" maxlength="40" inputmode="numeric" placeholder="0123456789"></label>
+        <label><span>Tên chủ tài khoản</span><input name="bank_owner" value="<%= user.bank_owner %>" maxlength="120" placeholder="NGUYEN VAN A"></label>
+      </div>
+      <div class="form-actions"><button class="button button-primary" type="submit">Lưu thay đổi</button></div>
+    </form>
+
+    <section class="panel shortcut-panel">
+      <div class="panel-heading">
+        <div><h2>Kết nối Phím tắt iPhone</h2><p>Khóa riêng giúp SMS chỉ đi vào đúng trang <strong>/<%= user.username %></strong>.</p></div>
+        <span class="step-badge">iOS Shortcuts</span>
+      </div>
+
+      <% if (newApiKey) { %>
+        <div class="secret-reveal">
+          <div><strong>API key mới — chỉ hiển thị lần này</strong><p>Hãy sao chép vào Phím tắt trước khi rời trang.</p></div>
+          <div class="secret-code"><code><%= newApiKey %></code><button type="button" data-copy="<%= newApiKey %>">Sao chép</button></div>
+        </div>
+      <% } else { %>
+        <div class="key-status">
+          <div><span class="key-icon">⌁</span><div><strong><%= user.api_key_preview ? "Đã kết nối API key" : "Chưa có API key" %></strong><p><%= user.api_key_preview || "Tạo khóa để kết nối Phím tắt." %></p></div></div>
+          <form action="/dashboard/settings/api-key" method="post" data-confirm="<%= user.api_key_preview ? "Tạo khóa mới sẽ làm khóa cũ ngừng hoạt động. Tiếp tục?" : "" %>">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button class="button button-secondary" type="submit"><%= user.api_key_preview ? "Tạo lại khóa" : "Tạo API key" %></button>
+          </form>
+        </div>
+      <% } %>
+
+      <ol class="shortcut-steps">
+        <li><span>1</span><div><strong>Tạo Tự động hóa cá nhân</strong><p>Mở <b>Phím tắt → Tự động hóa → + → Tin nhắn</b>, chọn người gửi là ngân hàng hoặc nội dung nhận diện SMS.</p></div></li>
+        <li><span>2</span><div><strong>Thêm tác vụ “Lấy nội dung của URL”</strong><p>Phương thức <b>POST</b>, URL bên dưới, Request Body là JSON.</p><div class="inline-code"><code><%= webhookUrl %></code><button type="button" data-copy="<%= webhookUrl %>">Sao chép</button></div></div></li>
+        <li><span>3</span><div><strong>Thêm header xác thực</strong><p>Header <code>Authorization</code> có giá trị <code>Bearer API_KEY_CUA_BAN</code>.</p></div></li>
+        <li><span>4</span><div><strong>Gửi nội dung SMS</strong><p>JSON tối thiểu: <code>{"message":"Nội dung tin nhắn"}</code>. Ổn định hơn: gửi riêng <code>amount</code>, <code>content</code> và <code>transaction_ref</code>.</p></div></li>
+        <li><span>5</span><div><strong>Tắt “Hỏi trước khi chạy”</strong><p>Chạy thử một giao dịch nhỏ. Dashboard sẽ hiện giao dịch sau vài giây.</p></div></li>
+      </ol>
+      <div class="code-example">
+        <div class="code-title"><span>Ví dụ JSON từ Phím tắt</span><button type="button" data-copy='{"amount":50000,"content":"DHZABC123456 loi nhan","transaction_ref":"FT260628001"}'>Sao chép</button></div>
+        <pre><code>{
+  "amount": 50000,
+  "content": "DHZABC123456 loi nhan",
+  "transaction_ref": "FT260628001"
+}</code></pre>
+      </div>
+    </section>
+  </section>
+</div>
+
+<%- include("partials/footer") %>

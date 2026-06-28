@@ -1,0 +1,28 @@
+<%- include("partials/head") %>
+
+<section class="auth-section">
+  <div class="auth-orb"></div>
+  <div class="auth-card">
+    <div class="auth-heading">
+      <span class="auth-symbol">↗</span>
+      <h1>Chào bạn trở lại</h1>
+      <p>Đăng nhập để xem những lời ủng hộ mới nhất.</p>
+    </div>
+    <form class="stack-form" action="/auth/login" method="post">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <input type="hidden" name="next" value="<%= next %>">
+      <label>
+        <span>Tên tài khoản hoặc email</span>
+        <input name="identity" type="text" autocomplete="username" placeholder="xuxu" required autofocus>
+      </label>
+      <label>
+        <span>Mật khẩu</span>
+        <input name="password" type="password" autocomplete="current-password" placeholder="••••••••" required>
+      </label>
+      <button class="button button-primary button-block button-large" type="submit">Đăng nhập <span>→</span></button>
+    </form>
+    <p class="auth-switch">Chưa có trang? <a href="/auth/register">Tạo tài khoản</a></p>
+  </div>
+</section>
+
+<%- include("partials/footer") %>

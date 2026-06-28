@@ -1,0 +1,90 @@
+<%- include("partials/head") %>
+
+<div class="dashboard-shell shell">
+  <aside class="dashboard-sidebar">
+    <div class="sidebar-user">
+      <% if (user.avatar_url) { %>
+        <img src="<%= user.avatar_url %>" alt="">
+      <% } else { %>
+        <span><%= user.display_name.charAt(0).toUpperCase() %></span>
+      <% } %>
+      <div><strong><%= user.display_name %></strong><small>@<%= user.username %></small></div>
+    </div>
+    <nav>
+      <a class="active" href="/dashboard"><span>◫</span> Tổng quan</a>
+      <a href="/dashboard/settings"><span>⚙</span> Cài đặt</a>
+      <a href="/<%= user.username %>" target="_blank"><span>↗</span> Trang công khai</a>
+    </nav>
+  </aside>
+
+  <section class="dashboard-main">
+    <div class="page-heading">
+      <div><span class="eyebrow">Dashboard</span><h1>Xin chào, <%= user.display_name %>!</h1><p>Đây là những gì đang diễn ra trên trang của bạn.</p></div>
+      <a class="button button-secondary" href="/<%= user.username %>" target="_blank">Mở trang donate ↗</a>
+    </div>
+
+    <% if (!user.bank_account) { %>
+      <div class="setup-banner">
+        <div class="setup-icon">!</div>
+        <div><strong>Còn một bước để bắt đầu nhận donate</strong><p>Thêm tài khoản ngân hàng và tạo API key cho Phím tắt iPhone.</p></div>
+        <a class="button button-light button-small" href="/dashboard/settings">Thiết lập ngay</a>
+      </div>
+    <% } %>
+
+    <div class="stats-grid">
+      <article class="stat-card stat-primary">
+        <span>Tổng đã nhận</span>
+        <strong><%= formatMoney(stats.total_amount) %></strong>
+        <small>Từ <%= stats.donation_count %> lượt ủng hộ</small>
+      </article>
+      <article class="stat-card">
+        <span>Tháng này</span>
+        <strong><%= formatMoney(stats.month_amount) %></strong>
+        <small>Cập nhật theo thời gian thực</small>
+      </article>
+      <article class="stat-card">
+        <span>Đường dẫn</span>
+        <strong class="stat-link">/<%= user.username %></strong>
+        <button class="copy-link" type="button" data-copy="<%= appUrl %>/<%= user.username %>">Sao chép link</button>
+      </article>
+    </div>
+
+    <div class="panel">
+      <div class="panel-heading">
+        <div><h2>Ủng hộ gần đây</h2><p>50 giao dịch mới nhất từ webhook.</p></div>
+        <span class="status-pill"><i></i> Đang lắng nghe</span>
+      </div>
+      <% if (donations.length) { %>
+        <div class="donation-table-wrap">
+          <table class="donation-table">
+            <thead><tr><th>Người gửi</th><th>Lời nhắn</th><th>Thời gian</th><th>Trạng thái</th><th>Số tiền</th><th></th></tr></thead>
+            <tbody>
+              <% donations.forEach((donation) => { %>
+                <tr>
+                  <td><span class="mini-avatar"><%= donation.donor_name.charAt(0).toUpperCase() %></span><strong><%= donation.donor_name %></strong></td>
+                  <td class="muted"><%= donation.message || "Không có lời nhắn" %></td>
+                  <td class="muted"><%= new Date(donation.created_at).toLocaleString("vi-VN") %></td>
+                  <td><span class="tag tag-<%= donation.status %>"><%= donation.status === "confirmed" ? "Đã nhận" : "Cần kiểm tra" %></span></td>
+                  <td class="amount-cell">+<%= formatMoney(donation.amount) %></td>
+                  <td>
+                    <form action="/dashboard/donations/<%= donation.id %>/delete" method="post" data-confirm="Xóa giao dịch này khỏi danh sách?">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                      <button class="icon-button" type="submit" title="Xóa">×</button>
+                    </form>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <div class="empty-state">
+          <span>♥</span><h3>Chưa có giao dịch nào</h3>
+          <p>Chia sẻ đường dẫn của bạn hoặc gửi một SMS thử qua webhook.</p>
+        </div>
+      <% } %>
+    </div>
+  </section>
+</div>
+
+<%- include("partials/footer") %>

@@ -1,0 +1,30 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://donatehz:${POSTGRES_PASSWORD:-donatehz_password}@db:5432/donatehz
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3000:3000"
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: donatehz
+      POSTGRES_USER: donatehz
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-donatehz_password}
+    volumes:
+      - donatehz_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U donatehz -d donatehz"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  donatehz_data:

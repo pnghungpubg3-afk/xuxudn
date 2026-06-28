@@ -1,0 +1,78 @@
+<%- include("partials/head", { bodyClass: "donate-page" }) %>
+
+<section class="donate-hero" style="--theme: <%= user.theme_color %>">
+  <div class="donate-bg-shape shape-a"></div>
+  <div class="donate-bg-shape shape-b"></div>
+  <div class="shell donate-layout">
+    <aside class="creator-card">
+      <div class="creator-avatar-wrap">
+        <% if (user.avatar_url) { %><img class="creator-avatar" src="<%= user.avatar_url %>" alt="Ảnh đại diện của <%= user.display_name %>"><% } else { %><div class="creator-avatar fallback"><%= user.display_name.charAt(0).toUpperCase() %></div><% } %>
+        <span class="online-badge">♥</span>
+      </div>
+      <span class="creator-handle">@<%= user.username %></span>
+      <h1><%= user.display_name %></h1>
+      <p><%= user.bio || "Cảm ơn bạn đã ghé qua và gửi một chút yêu thương!" %></p>
+      <div class="creator-stats">
+        <div><strong><%= total.count %></strong><span>Lượt ủng hộ</span></div>
+        <i></i>
+        <div><strong><%= formatMoney(total.amount).replace(" ₫", "") %></strong><span>Tổng yêu thương</span></div>
+      </div>
+      <div class="secure-note"><span>✓</span> Tiền chuyển thẳng đến <%= user.bank_name %></div>
+    </aside>
+
+    <div class="donate-content">
+      <section class="donate-box" id="donateBox" data-username="<%= user.username %>">
+        <div class="donate-box-heading">
+          <span class="eyebrow">Gửi một chiếc donate</span>
+          <h2>Hôm nay bạn muốn gửi<br><span>bao nhiêu yêu thương?</span></h2>
+        </div>
+        <% if (user.bank_account) { %>
+          <form id="donateForm" class="donate-form">
+            <div class="amount-picks" role="group" aria-label="Chọn số tiền">
+              <button type="button" data-amount="20000">20K</button>
+              <button type="button" data-amount="50000" class="active">50K</button>
+              <button type="button" data-amount="100000">100K</button>
+              <button type="button" data-amount="200000">200K</button>
+            </div>
+            <label class="custom-amount"><span>Số tiền khác</span><div><input id="amountInput" name="amount" type="number" min="1000" max="500000000" step="1000" value="50000" required><b>₫</b></div></label>
+            <div class="two-fields">
+              <label><span>Tên của bạn</span><input name="donor_name" maxlength="80" placeholder="Người bạn ẩn danh"></label>
+              <label><span>Lời nhắn</span><input name="message" maxlength="240" placeholder="Cố lên nhé!"></label>
+            </div>
+            <button class="button button-theme button-block button-large" type="submit">Tạo mã QR ủng hộ <span>♥</span></button>
+            <p class="form-safe"><span>⌁</span> Không cần đăng nhập · Không lưu thông tin thanh toán</p>
+          </form>
+          <div id="paymentResult" class="payment-result" hidden>
+            <div class="qr-wrap"><img id="qrImage" alt="Mã VietQR thanh toán"></div>
+            <div class="payment-details">
+              <span>Chuyển khoản đến</span><strong><%= user.bank_name %> · <%= user.bank_account %></strong>
+              <span>Nội dung bắt buộc</span>
+              <div class="payment-code"><code id="paymentCode"></code><button id="copyPaymentCode" type="button">Sao chép</button></div>
+              <p id="paymentStatus"><i></i> Đang chờ ngân hàng xác nhận…</p>
+              <button id="backToForm" class="text-button" type="button">← Tạo giao dịch khác</button>
+            </div>
+          </div>
+        <% } else { %>
+          <div class="empty-state"><span>⌁</span><h3>Trang đang được thiết lập</h3><p><%= user.display_name %> chưa thêm thông tin nhận tiền. Hãy quay lại sau nhé.</p></div>
+        <% } %>
+      </section>
+
+      <section class="recent-love">
+        <div class="recent-heading"><div><span class="eyebrow">Bảng yêu thương</span><h2>Những lời nhắn gần đây</h2></div><span class="status-pill"><i></i> Trực tiếp</span></div>
+        <div class="love-list" id="donationList">
+          <% if (donations.length) { donations.forEach((donation) => { %>
+            <article class="love-item">
+              <span class="love-avatar"><%= donation.donor_name.charAt(0).toUpperCase() %></span>
+              <div><div><strong><%= donation.donor_name %></strong><span><%= new Date(donation.created_at).toLocaleDateString("vi-VN") %></span></div><p><%= donation.message || "Gửi một chút yêu thương 💜" %></p></div>
+              <b>+<%= formatMoney(donation.amount) %></b>
+            </article>
+          <% }) } else { %>
+            <div class="empty-state compact"><span>♥</span><p>Hãy là người đầu tiên gửi lời yêu thương.</p></div>
+          <% } %>
+        </div>
+      </section>
+    </div>
+  </div>
+</section>
+
+<%- include("partials/footer") %>
